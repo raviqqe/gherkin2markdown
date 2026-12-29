@@ -39,6 +39,7 @@ func (r *renderer) renderFeature(f *messages.Feature) {
 	defer func() { r.depth-- }()
 
 	r.writeDescription(f.Description)
+	r.writeTags(f.Tags)
 
 	for _, c := range f.Children {
 		r.writeLine("")
@@ -80,6 +81,7 @@ func (r *renderer) renderScenario(s *messages.Scenario) {
 	defer func() { r.depth-- }()
 
 	r.writeDescription(s.Description)
+	r.writeTags(s.Tags)
 	r.renderSteps(s.Steps)
 
 	if len(s.Examples) != 0 {
@@ -95,6 +97,7 @@ func (r *renderer) renderRule(l *messages.Rule) {
 	defer func() { r.depth-- }()
 
 	r.writeDescription(l.Description)
+	r.writeTags(l.Tags)
 
 	for _, c := range l.Children {
 		r.writeLine("")
@@ -127,10 +130,7 @@ func (r *renderer) renderStep(s *messages.Step, last bool) {
 		s.Text += "."
 	}
 
-	text := strings.ReplaceAll(s.Text, "<", `\<`)
-	text = strings.ReplaceAll(text, ">", `\>`)
-
-	r.writeLine("_" + strings.TrimSpace(s.Keyword) + "_ " + text)
+	r.writeLine("_" + strings.TrimSpace(s.Keyword) + "_ " + escapeAngleBrackets(s.Text))
 
 	if s.DocString != nil {
 		r.writeLine("")
@@ -156,6 +156,7 @@ func (r *renderer) renderExamples(es []*messages.Examples) {
 		}
 
 		r.writeDescription(e.Description)
+		r.writeTags(e.Tags)
 
 		r.writeLine("")
 		r.renderTable(e.TableHeader, e.TableBody)
@@ -226,6 +227,26 @@ func (r renderer) writeDescription(s string) {
 		r.writeLine("")
 		r.writeLine(strings.TrimSpace(s))
 	}
+}
+
+func (r renderer) writeTags(tags []*messages.Tag) {
+	if len(tags) == 0 {
+		return
+	}
+
+	names := make([]string, len(tags))
+
+	for i, tag := range tags {
+		names[i] = escapeAngleBrackets(tag.Name)
+	}
+
+	r.writeLine("")
+	r.writeLine("Tags: " + strings.Join(names, " "))
+}
+
+func escapeAngleBrackets(s string) string {
+	s = strings.ReplaceAll(s, "<", `\<`)
+	return strings.ReplaceAll(s, ">", `\>`)
 }
 
 func (r renderer) writeHeadline(s string) {
