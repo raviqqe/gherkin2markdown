@@ -15,21 +15,19 @@ go install github.com/raviqqe/gherkin2markdown@latest
 ## Usage
 
 ```
-gherkin2markdown <file>
-```
-
-or
-
-```
 gherkin2markdown <src_dir> <dest_dir>
 ```
 
+Tags appear after the description of the feature, rule, scenario, scenario
+outline, or examples block where they are declared.
+
 ## Example
 
-_Given_ a file named `math.feature` with:
+_Given_ a file named `features/math.feature` with:
 
 ```gherkin
 Feature: Python
+  @smoke @fast
   Scenario: Hello, world!
     Given a file named "main.py" with:
     """python
@@ -52,14 +50,16 @@ Feature: Python
       | 4 | 5 | 9 |
 ```
 
-_When_ I successfully run `gherkin2markdown math.feature`
+_When_ I successfully run `gherkin2markdown features docs`
 
-_Then_ the stdout should contain exactly:
+_Then_ the file `docs/math.md` should contain exactly:
 
 ````markdown
 # Python
 
 ## Hello, world!
+
+Tags: @smoke @fast
 
 _Given_ a file named "main.py" with:
 
@@ -85,10 +85,10 @@ _Then_ the stdout should contain exactly "\<z\>".
 
 ### Examples
 
-| x   | y   | z   |
-| --- | --- | --- |
-| 1   | 2   | 3   |
-| 4   | 5   | 9   |
+| x | y | z |
+|---|---|---|
+| 1 | 2 | 3 |
+| 4 | 5 | 9 |
 ````
 
 ## License

@@ -39,6 +39,79 @@ _Then_ something happens.`,
 		},
 		{`
 Feature: Foo
+  @smoke @fast
+  @api
+  Scenario: Bar
+    A description.
+    Given a file
+
+  Scenario: Baz
+    When I do something`, `
+# Foo
+
+## Bar
+
+A description.
+
+Tags: @smoke @fast @api
+
+_Given_ a file.
+
+## Baz
+
+_When_ I do something.`,
+		},
+		{`
+@feature
+Feature: Foo
+  @rule
+  Rule: Bar
+    @case:<something>
+    Scenario Outline: Baz
+      When I do <something>
+      @first
+      Examples: One
+        A description.
+        | something |
+        | cooking   |
+      @second
+      Examples:
+        | something |
+        | coding    |`, `
+# Foo
+
+Tags: @feature
+
+## Bar
+
+Tags: @rule
+
+### Baz
+
+Tags: @case:\<something\>
+
+_When_ I do \<something\>.
+
+#### Examples
+
+##### One
+
+A description.
+
+Tags: @first
+
+| something |
+|-----------|
+| cooking   |
+
+Tags: @second
+
+| something |
+|-----------|
+| coding    |`,
+		},
+		{`
+Feature: Foo
   Scenario: Bar
     When I do something:
     """sh
